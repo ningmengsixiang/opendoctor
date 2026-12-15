@@ -69,3 +69,7 @@ AI 功能定位为医疗辅助与管理辅助，不替代医师诊断、处方�
 - [医疗机构管理后台产品与交互规范](docs/17-medical-institution-admin-product-and-interaction-spec.md)
 
 以上文档均为设计基线草案，须经过医疗、法规合规、信息安全和试点机构评审后，才能作为生产实施依据。
+
+## 文档目录
+
+- [18. 平台运营管理后台产品与交互规范](docs/18-platform-operations-console-product-and-interaction-spec.md) — 平台控制面、机构接入、租户治理、发布运维、安全审计与公益运营。
