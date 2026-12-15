@@ -62,6 +62,17 @@ def scrub_text(path: str, data: bytes) -> tuple[bytes, list[str]]:
         value, count = pattern.subn(replacement, value)
         if count:
             edits.append(f"{path}: replaced {count} credential-like value(s)")
+    secret_counter = 0
+    secret_scope = hashlib.sha256(path.encode("utf-8")).hexdigest()[:8].upper()
+    password_pattern = re.compile(r"(?im)^(\\s*(?:password|passwd)\\s*:\\s*)(?!\\s*$).+$")
+    def unique_secret(match):
+        nonlocal secret_counter
+        secret_counter += 1
+        variable = f"OPENDOCTOR_SECRET_{secret_scope}_{secret_counter:02d}"
+        return match.group(1) + "$" + "{" + variable + "}"
+    value, count = password_pattern.subn(unique_secret, value)
+    if count:
+        edits.append(f"{path}: externalized {count} password value(s) to distinct environment variables")
     if "abcdefghijklmnopqrstuvwxyz" in value and "jwt-secret-key" in value:
         value = value.replace("abcdefghijklmnopqrstuvwxyz", "${OPENDOCTOR_JWT_SECRET}")
         edits.append(f"{path}: replaced upstream JWT placeholder")
