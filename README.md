@@ -68,6 +68,9 @@ AI 功能定位为医疗辅助与管理辅助，不替代医师诊断、处方�
 - [医生工作站产品与交互规范](docs/16-clinician-workstation-product-and-interaction-spec.md)
 - [医疗机构管理后台产品与交互规范](docs/17-medical-institution-admin-product-and-interaction-spec.md)
 
+- [24. turing-base-admin 上传源码复核报告](docs/24-turing-source-reverification-report.md) — 本轮 ZIP 目录核验、多租户实现复核、生产安全阻断项和源码迁移门禁。
+
+
 以上文档均为设计基线草案，须经过医疗、法规合规、信息安全和试点机构评审后，才能作为生产实施依据。
 
 ## 文档目录
