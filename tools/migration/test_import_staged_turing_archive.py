@@ -54,7 +54,7 @@ class StagedArchiveTests(unittest.TestCase):
     def test_dotenv_is_hash_checked_but_not_imported(self):
         payload = b"VITE_BASE=/\\n"
         digest = hashlib.sha256(payload).hexdigest()
-        manifest = f"{digest}  frontend/.env.analyze  (source: source/.env.analyze)\\n".encode()
+        manifest = f"{digest}  frontend/.env.analyze  (source: source/.env.analyze)\n".encode()
         archive = self._archive({
             "frontend/.env.analyze": payload,
             MANIFEST: manifest,
