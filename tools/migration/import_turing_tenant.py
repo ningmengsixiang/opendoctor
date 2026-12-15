@@ -36,7 +36,6 @@ SECRET_PATTERNS = [
     (re.compile(r"(?im)^(\s*jwt-secret-key\s*:\s*).+$"), r"\1${OPENDOCTOR_JWT_SECRET}"),
     (re.compile(r"(?im)^(\s*privateKey\s*:\s*).+$"), r"\1${OPENDOCTOR_API_PRIVATE_KEY}"),
 
-    (re.compile(r"(?im)^(\s*(?:access-key|secret-key|client-secret|token)\s*:\s*).+$"), r"\1${OPENDOCTOR_SECRET}"),
 ]
 
 def digest(data: bytes) -> str:
@@ -69,7 +68,7 @@ def scrub_text(path: str, data: bytes) -> tuple[bytes, list[str]]:
             edits.append(f"{path}: replaced {count} credential-like value(s)")
     secret_counter = 0
     secret_scope = hashlib.sha256(path.encode("utf-8")).hexdigest()[:8].upper()
-    password_pattern = re.compile(r"(?im)^(\s*(?:password|passwd)\s*:\s*)(?!\s*$).+$")
+    password_pattern = re.compile(r"(?im)^(\s*(?:password|passwd|access-key|secret-key|client-secret|token)\s*:\s*)(?!\s*$).+$")
     def unique_secret(match):
         nonlocal secret_counter
         secret_counter += 1
@@ -77,7 +76,7 @@ def scrub_text(path: str, data: bytes) -> tuple[bytes, list[str]]:
         return match.group(1) + "$" + "{" + variable + "}"
     value, count = password_pattern.subn(unique_secret, value)
     if count:
-        edits.append(f"{path}: externalized {count} password value(s) to distinct environment variables")
+        edits.append(f"{path}: externalized {count} credential value(s) to distinct environment variables")
     if "abcdefghijklmnopqrstuvwxyz" in value and "jwt-secret-key" in value:
         value = value.replace("abcdefghijklmnopqrstuvwxyz", "${OPENDOCTOR_JWT_SECRET}")
         edits.append(f"{path}: replaced upstream JWT placeholder")
