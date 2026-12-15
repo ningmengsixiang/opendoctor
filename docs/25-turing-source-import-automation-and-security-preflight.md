@@ -29,6 +29,8 @@
 新增脚本：
 
 - `tools/migration/import_turing_tenant.py`
+- `tools/migration/test_import_turing_tenant.py`（安全过滤与配置预处理单元测试）
+- `.github/workflows/migration-tool-tests.yml`（变更触发的 Python 单元测试工作流）
 
 脚本功能：
 1. 只接受一个 ZIP 根目录，并仅选取多租户工程 backend/frontend、Wiki、Qoder Skills 和必要根级规范文件。
@@ -83,7 +85,8 @@ git diff --check
 |---|---|
 | ZIP 文件可读取、结构复核 | 已完成 |
 | 迁移范围和过滤规则定义 | 已完成 |
-| 导入脚本提交 | 已完成 |
+| 导入脚本与单元测试/CI 工作流提交 | 已完成 |
+| 脚本单元测试实际运行 | 待 CI 执行 |
 | 脚本在目标仓库执行 | 待执行 |
 | 源码导入及 SHA-256 manifest | 待执行 |
 | 前端 pnpm install / lint / typecheck / build | 未执行 |
