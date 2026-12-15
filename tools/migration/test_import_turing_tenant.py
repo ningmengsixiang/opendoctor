@@ -56,6 +56,12 @@ flowable:
         self.assertIn("database-schema-update: false", text)
         self.assertGreaterEqual(len(edits), 5)
 
+    def test_does_not_rewrite_application_source(self):
+        source = 'const form = { password: "placeholder", token: "session" };'
+        result, edits = scrub_text("frontend/src/form.ts", source.encode())
+        self.assertEqual(result.decode(), source)
+        self.assertEqual(edits, [])
+
 
 if __name__ == "__main__":
     unittest.main()
