@@ -56,5 +56,6 @@ AI 功能定位为医疗辅助与管理辅助，不替代医师诊断、处方�
 - [总体技术架构](docs/04-system-architecture.md)
 - [API 与系统集成标准](docs/05-api-and-integration-standards.md)
 - [国家卫生健康标准依据与落地基线](docs/06-national-health-standards-baseline.md)
+- [OpenDoctor 总体规划与总体设计](docs/07-overall-project-blueprint.md)
 
 以上文档均为设计基线草案，须经过医疗、法规合规、信息安全和试点机构评审后，才能作为生产实施依据。
