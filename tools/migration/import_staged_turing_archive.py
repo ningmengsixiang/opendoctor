@@ -49,6 +49,42 @@ def validate_path(name: str) -> bool:
     return True
 
 
+def sensitive_config_findings(path: str, data: bytes):
+    """Return active literal credential assignments in deployable config files.
+
+    Values are never returned or printed. Environment placeholders and encrypted
+    ENC(...) values are accepted; empty/null values are accepted for optional keys.
+    """
+    suffix = PurePosixPath(path).suffix.lower()
+    if suffix not in {".yml", ".yaml", ".properties", ".conf"}:
+        return []
+    text = data.decode("utf-8", errors="replace")
+    findings = []
+    key_pattern = re.compile(
+        r"(?i)^\s*([A-Za-z0-9_.-]*(?:password|passwd|secret|access[-_.]?key|"
+        r"token|private[-_.]?key|jwt[-_.]?secret|signing[-_.]?key)[A-Za-z0-9_.-]*)\s*"
+        r"(?::|=)\s*(.*?)\s*$"
+    )
+    for line_no, line in enumerate(text.splitlines(), 1):
+        stripped = line.lstrip()
+        if not stripped or stripped.startswith("#") or stripped.startswith("!"):
+            continue
+        match = key_pattern.match(line)
+        if not match:
+            continue
+        key, value = match.groups()
+        value = value.split(" #", 1)[0].strip()
+        if not value or value.lower() in {"null", "~", '""', "''"}:
+            continue
+        if value.startswith("$" + "{") or value.startswith("ENC("):
+            continue
+        unquoted = value.strip().strip('"').strip("'").strip()
+        if not unquoted:
+            continue
+        findings.append((line_no, key))
+    return findings
+
+
 def verify_archive(archive: Path):
     with zipfile.ZipFile(archive) as zf:
         infos = [item for item in zf.infolist() if not item.is_dir()]
@@ -100,6 +136,13 @@ def verify_archive(archive: Path):
                 # Verify dotenv bytes against the manifest, but never import them.
                 skipped.append(name)
                 continue
+            findings = sensitive_config_findings(name, data)
+            if findings:
+                details = ", ".join(f"line {line_no} key {key}" for line_no, key in findings[:10])
+                raise ValueError(
+                    f"Active literal credential assignment detected in {name}: {details}. "
+                    "Replace with an environment-variable placeholder before importing."
+                )
             payload.append((name, data))
         return payload, skipped
 
