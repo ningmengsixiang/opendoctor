@@ -60,5 +60,6 @@ AI 功能定位为医疗辅助与管理辅助，不替代医师诊断、处方�
 - [国家标准适用性与条款追踪矩阵](docs/08-standard-traceability-matrix.md)
 - [医疗核心数据标准化与数据字典设计规范](docs/09-medical-data-dictionary.md)
 - [医疗核心数据库设计规范](docs/10-database-physical-design.md)
+- [身份认证与医疗权限控制体系](docs/11-identity-access-control.md)
 
 以上文档均为设计基线草案，须经过医疗、法规合规、信息安全和试点机构评审后，才能作为生产实施依据。
