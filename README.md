@@ -77,3 +77,4 @@ AI 功能定位为医疗辅助与管理辅助，不替代医师诊断、处方�
 - [20. 图灵生产规范接入与多租户工程基线](docs/20-turing-production-standard-adoption-and-multitenant-engineering-baseline.md) — 采用 turing-base-admin 多租户工程、前后端与 UI Kit 规范，定义医疗机构租户模型、数据隔离、权限和 Agent 规则。
 - [21. 图灵标准工程源码审计与 OpenDoctor 采用矩阵](docs/21-turing-base-admin-source-audit-and-adoption-matrix.md) — 基于用户上传源码核验多租户实现、UI Kit、Agent 规则与迁移风险。
 - [22. 工程派生实施清单与迁移门禁](docs/22-engineering-fork-and-migration-gates.md) — 明确源码迁入范围、UI Kit 执行规则、多租户全链路隔离、迁移顺序与验收证据。
+- [23. 无头浏览器自动验收与 E2E 测试方案](docs/23-headless-browser-acceptance-and-e2e-test-plan.md) — 用户已选择 AI 自动化验收，定义浏览器测试、跨租户负向测试和 CI 门禁。
