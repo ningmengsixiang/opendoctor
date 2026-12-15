@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Stage the reviewed turing-tenant-admin source tree into OpenDoctor.
+
+Run from the OpenDoctor repository root:
+  python3 tools/migration/import_turing_tenant.py /path/to/turing-base-admin.zip --dry-run
+  python3 tools/migration/import_turing_tenant.py /path/to/turing-base-admin.zip --apply
+
+The importer intentionally excludes turing-single-admin, SQL/seed data, runtime
+secrets, build outputs, local environments, and generated dependencies. It never
+overwrites existing destination paths.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+import sys
+import zipfile
+from pathlib import Path, PurePosixPath
+
+SOURCE_DIR = "turing-tenant-admin/"
+DEST_MAP = (("backend/", "backend/"), ("frontend/", "frontend/"))
+AUX_MAP = (
+    ("wiki/", "wiki/turing-base-admin/"),
+    (".qoder/skills/", ".qoder/skills/turing-base-admin/"),
+)
+ROOT_FILES = ("AGENTS.md", "lefthook.yml", ".gitignore")
+SKIP_PARTS = {
+    "node_modules", "target", "dist", "build", ".turbo", ".vite",
+    ".idea", ".vscode", ".git", "__pycache__", ".pytest_cache",
+}
+SKIP_NAMES = {".DS_Store", "Thumbs.db", ".env", ".env.local", ".env.production"}
+SECRET_PATTERNS = [
+    (re.compile(r"(?im)^(\s*jwt-secret-key\s*:\s*).+$"), r"\1${OPENDOCTOR_JWT_SECRET}"),
+    (re.compile(r"(?im)^(\s*privateKey\s*:\s*).+$"), r"\1${OPENDOCTOR_API_PRIVATE_KEY}"),
+    (re.compile(r"(?im)^(\s*password\s*:\s*)(?!\s*$).+$"), r"\1${OPENDOCTOR_SECRET}"),
+    (re.compile(r"(?im)^(\s*(?:access-key|secret-key|client-secret|token)\s*:\s*).+$"), r"\1${OPENDOCTOR_SECRET}"),
+]
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+def safe_member(name: str) -> bool:
+    p = PurePosixPath(name)
+    if p.is_absolute() or ".." in p.parts:
+        return False
+    if any(part in SKIP_PARTS for part in p.parts):
+        return False
+    if p.name in SKIP_NAMES or p.name.endswith((".log", ".dump", ".bak", ".tmp", ".sql")):
+        return False
+    return True
+
+def scrub_text(path: str, data: bytes) -> tuple[bytes, list[str]]:
+    try:
+        value = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data, []
+    edits = []
+    for pattern, replacement in SECRET_PATTERNS:
+        value, count = pattern.subn(replacement, value)
+        if count:
+            edits.append(f"{path}: replaced {count} credential-like value(s)")
+    if "abcdefghijklmnopqrstuvwxyz" in value and "jwt-secret-key" in value:
+        value = value.replace("abcdefghijklmnopqrstuvwxyz", "${OPENDOCTOR_JWT_SECRET}")
+        edits.append(f"{path}: replaced upstream JWT placeholder")
+    return value.encode("utf-8"), edits
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("archive", type=Path)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--dry-run", action="store_true")
+    modes.add_argument("--apply", action="store_true")
+    args = parser.parse_args()
+    archive = args.archive.expanduser().resolve()
+    if not archive.is_file():
+        parser.error(f"archive not found: {archive}")
+
+    planned = []
+    skipped = []
+    edits = []
+    with zipfile.ZipFile(archive) as zf:
+        members = [item for item in zf.infolist() if not item.is_dir()]
+        roots = {PurePosixPath(item.filename).parts[0] for item in members}
+        if len(roots) != 1:
+            raise SystemExit(f"Unexpected archive root layout: {sorted(roots)}")
+        root = next(iter(roots)) + "/"
+        for item in members:
+            if not item.filename.startswith(root):
+                continue
+            relative = item.filename[len(root):]
+            destination = None
+            if relative.startswith(SOURCE_DIR):
+                source_relative = relative[len(SOURCE_DIR):]
+                for source_prefix, destination_prefix in DEST_MAP:
+                    if source_relative.startswith(source_prefix):
+                        destination = destination_prefix + source_relative[len(source_prefix):]
+                        break
+                if destination is None:
+                    skipped.append((relative, "outside backend/frontend scope"))
+                    continue
+            else:
+                for source_prefix, destination_prefix in AUX_MAP:
+                    if relative.startswith(source_prefix):
+                        destination = destination_prefix + relative[len(source_prefix):]
+                        break
+                if destination is None and relative in ROOT_FILES:
+                    destination = "upstream/turing-base-admin/" + relative
+            if destination is None:
+                skipped.append((relative, "not in approved migration scope"))
+                continue
+            if not safe_member(relative):
+                skipped.append((relative, "SQL, generated, local, or sensitive file"))
+                continue
+            raw = zf.read(item)
+            clean, changes = scrub_text(relative, raw)
+            edits.extend(changes)
+            planned.append((destination, relative, clean))
+
+    collisions = [dest for dest, _, _ in planned if (Path.cwd() / dest).exists()]
+    if collisions:
+        raise SystemExit("Refusing to overwrite existing paths: " + ", ".join(collisions[:20]))
+
+    total_bytes = sum(len(data) for _, _, data in planned)
+    print(f"Archive: {archive.name}")
+    print(f"Files planned: {len(planned)}; bytes: {total_bytes:,}; skipped: {len(skipped)}")
+    print(f"Credential-like config edits: {len(edits)}")
+    for entry in edits:
+        print("REVIEW:", entry)
+    for destination, source, data in planned[:60]:
+        print(f"{source} -> {destination} [{len(data):,} bytes sha256={digest(data)[:12]}]")
+    if len(planned) > 60:
+        print(f"... {len(planned) - 60} more files")
+    if args.dry_run:
+        print("DRY RUN: no files written.")
+        return 0
+
+    for destination, _, data in planned:
+        target = Path.cwd() / destination
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    manifest = [
+        f"{digest(data)}  {destination}  (source: {source})"
+        for destination, source, data in sorted(planned)
+    ]
+    manifest_path = Path("docs/25-turing-source-import-manifest.sha256")
+    if manifest_path.exists():
+        raise SystemExit(f"Refusing to overwrite {manifest_path}")
+    manifest_path.write_text("\n".join(manifest) + "\n", encoding="utf-8")
+    print(f"Staged {len(planned)} files. Review the diff and security/build gates before committing.")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
