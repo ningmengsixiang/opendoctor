@@ -6,6 +6,7 @@ from pathlib import Path
 
 from tools.migration.import_staged_turing_archive import (
     MANIFEST,
+    sensitive_config_findings,
     validate_path,
     verify_archive,
 )
@@ -62,6 +63,27 @@ class StagedArchiveTests(unittest.TestCase):
         result, skipped = verify_archive(archive)
         self.assertEqual(result, [])
         self.assertEqual(skipped, ["frontend/.env.analyze"])
+
+    def test_literal_config_credentials_are_detected_without_echoing_values(self):
+        data = b"spring:\\n  datasource:\\n    password: \\\"actual-secret-value\\\"\\n"
+        findings = sensitive_config_findings("backend/application.yml", data)
+        self.assertEqual(findings, [(3, "password")])
+        self.assertNotIn("actual-secret-value", repr(findings))
+
+    def test_environment_placeholders_and_comments_are_allowed(self):
+        data = b"password: \\\"$" + b"{" + b"DB_PASSWORD}\\\"\\n# password: \\\"old-example-value\\\"\\n"
+        self.assertEqual(sensitive_config_findings("backend/application.yml", data), [])
+
+    def test_sensitive_config_gate_blocks_archive_before_import(self):
+        payload = b"access-key-secret: \\\"literal-secret-value\\\"\\n"
+        digest = hashlib.sha256(payload).hexdigest()
+        manifest = f"{digest}  backend/application-prod.yml  (source: source/application-prod.yml)\\n".encode()
+        archive = self._archive({
+            "backend/application-prod.yml": payload,
+            MANIFEST: manifest,
+        })
+        with self.assertRaisesRegex(ValueError, "Active literal credential assignment"):
+            verify_archive(archive)
 
     def test_manifest_hash_mismatch_fails(self):
         manifest = ("0" * 64 + "  backend/src/App.java  (source: source.java)\n").encode()
