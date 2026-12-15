@@ -81,7 +81,7 @@ def scrub_text(path: str, data: bytes) -> tuple[bytes, list[str]]:
     if count:
         edits.append(f"{path}: disabled API encryption pending managed keypair ({count})")
     # OpenAPI docs are not exposed by default in production-derived configs.
-    springdoc_block = re.compile(r"(?ims)(^springdoc:\s*\n(?:(?!^\S).*(?:\n|$))*?^\s*enabled:\s*)true")
+    springdoc_block = re.compile(r"(?ims)(^springdoc:\s*\n(?:(?!^\S)[^\n]*(?:\n|$))*?^\s*enabled:\s*)true")
     value, count = springdoc_block.subn(r"\1false", value)
     if count:
         edits.append(f"{path}: disabled public API docs by default ({count})")
