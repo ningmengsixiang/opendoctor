@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import re
 import sys
+import subprocess
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -93,6 +94,9 @@ def main() -> int:
     modes.add_argument("--dry-run", action="store_true")
     modes.add_argument("--apply", action="store_true")
     args = parser.parse_args()
+    branch = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True)
+    if branch.returncode != 0 or branch.stdout.strip() != "feature/turing-multitenant-fork":
+        raise SystemExit("Run this importer from the OpenDoctor feature/turing-multitenant-fork branch.")
     archive = args.archive.expanduser().resolve()
     if not archive.is_file():
         parser.error(f"archive not found: {archive}")
