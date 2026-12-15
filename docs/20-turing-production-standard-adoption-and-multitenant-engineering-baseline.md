@@ -568,22 +568,21 @@ opendoctor/
 - **AC-ENG20-27** 平台部署代理不能提供任意 Shell 或默认病历读取能力。
 - **AC-ENG20-28** 迁入的每份规范均记录上游来源、commit、改写说明和核验状态。
 
-## 18. 当前阻塞与需取得的上游材料
+## 18. 上游源码材料状态（2026-12-15复核）
 
-为了真正做到“把规范全部写入 OpenDoctor”，必须取得以下内容的完整文件正文和代码，而不是仅依据仓库首页摘要：
+用户已上传 `turing-base-admin` 完整 ZIP。源码包已成功读取，包含 4,941 个条目、3,488 个文件，解压后约 22.76 MB；其中多租户工程 1,907 个文件、单租户工程 1,558 个文件、通用 Wiki 14 个文件和 Qoder Skill 5 个文件。
 
-1. 根 `AGENTS.md`。
-2. `turing-tenant-admin/AGENTS.md` 与 `turing-single-admin/AGENTS.md`。
-3. `wiki/通用/` 全部 Markdown。
-4. `wiki/标准项目/` 全部 Markdown。
-5. `.qoder/skills/` 全部 Skill 文件及其引用资源。
-6. `turing-tenant-admin/frontend/docs/UI规范.md`。
-7. 多租户前端 package/workspace 配置、主题令牌、组件封装和关键目录。
-8. 多租户后端 pom/build 配置、租户机制、认证授权、数据权限、审计和数据库脚本。
-9. 根 `lefthook.yml`、代码质量配置和 CI/流水线配置。
-10. 上游当前分支 commit SHA。
+已完成源码级审计：
+- 确认只采用 `turing-tenant-admin` 作为派生主体。
+- 核验 RuoYi-Vue-Plus 5.6.2、Java 17、Spring Boot 3.5、Sa-Token、MyBatis-Plus 和 Vben Admin 5.7.0。
+- 核验 `ruoyi-common-tenant`、`TenantConfig`、`PlusTenantLineHandler`、`TenantEntity`、`TenantHelper`、登录用户 tenantId 和租户登录校验。
+- 核验 `@base/ui-kit`、`@base/theme`、Ant Design Vue、vxe-table 和 UI 规范。
+- 核验根/项目级 AGENTS、Wiki、Skills 和派生项目规则。
+- 识别上游示例密钥、演示账号、宽泛运维端点和通配来源配置等迁移风险。
 
-目前已能读取 Codeup 仓库首页和 README 摘要，确认项目结构与技术栈；但当前连接未提供完整私有文件内容读取/克隆能力。所以上述文件尚未逐份导入，必须在取得源文件后完成核验，不得将“已建立迁移清单”描述成“已完整迁移”。
+详细结论见 [21. 图灵标准工程源码审计与 OpenDoctor 采用矩阵](21-turing-base-admin-source-audit-and-adoption-matrix.md)。
+
+**状态区分：**源码包已在当前对话中读取并审计；但整个上游前后端代码尚未完整复制进 OpenDoctor 仓库。当前已提交 OpenDoctor 根级 `AGENTS.md` 和医疗功能开发 Skill，作为规则接入的第一步。完整源码迁入、许可证核验、密钥清理、医疗领域替换、构建与隔离测试仍未完成。
 
 ## 19. 风险与治理
 
