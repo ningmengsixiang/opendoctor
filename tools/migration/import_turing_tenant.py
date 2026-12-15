@@ -53,6 +53,11 @@ def safe_member(name: str) -> bool:
     return True
 
 def scrub_text(path: str, data: bytes) -> tuple[bytes, list[str]]:
+    # Only mutate deployment/config files. Application source code may legitimately
+    # contain password/token fields and must never be rewritten by this scrubber.
+    config_suffixes = {".yml", ".yaml", ".properties", ".toml", ".ini", ".conf"}
+    if Path(path).suffix.lower() not in config_suffixes:
+        return data, []
     try:
         value = data.decode("utf-8")
     except UnicodeDecodeError:
