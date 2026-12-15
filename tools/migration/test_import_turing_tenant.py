@@ -9,6 +9,9 @@ class ImporterSafetyTests(unittest.TestCase):
             "backend/script/sql/base/schema.sql",
             "frontend/node_modules/pkg/index.js",
             "frontend/.env.production",
+            "frontend/.env.analyze",
+            "frontend/.env.development",
+            "frontend/.env.test.local",
             "backend/target/classes/App.class",
             "../outside.txt",
         ):
