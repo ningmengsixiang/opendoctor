@@ -16,7 +16,7 @@
 | 根级 `AGENTS.md`、`lefthook.yml`、`.gitignore` | 3 |
 | **批准迁移候选** | **1,927** |
 
-按迁移脚本过滤规则排除 4 个后端/前端文件（主要是 SQL 文件及生成/本地文件），预计暂存 **1,923 个文件，约 16.35 MB**。实际已生成迁移暂存包：1,923 个文件，原始暂存内容 16,351,269 bytes，压缩包 6,521,034 bytes（约 6.22 MiB）；另含 SHA-256 manifest。暂存包 SHA-256：`a32f18f4b27a9903f6782ff7f0b9ae7ecd5223d4d756d9a23277150df61761e7`。
+按迁移脚本过滤规则排除 4 个后端/前端文件（主要是 SQL 文件及生成/本地文件），预计暂存 **1,923 个文件，约 16.35 MB**。实际已生成迁移暂存包：1,923 个文件，原始暂存内容 16,351,713 bytes，压缩包 6,521,170 bytes（约 6.22 MiB）；另含 SHA-256 manifest。暂存包 SHA-256：`390c5bbb757620d3b5d9ae14ef627d477484d3ffd80f04e7468e32d20b1acef1`。
 
 明确不迁入：
 - `turing-single-admin/`；
@@ -40,7 +40,7 @@
 5. 对高风险默认项做安全收敛：Actuator 不再暴露全部端点、健康详情不公开、WebSocket 不使用通配来源、Flowable 不在启动时自动改表、API 加解密在项目密钥对配置前关闭、OpenAPI 文档默认关闭。
 6. 成功暂存后生成 `docs/25-turing-source-import-manifest.sha256`，记录每个迁入文件的 SHA-256 和源路径。
 
-本轮已按同一规则生成暂存包，累计执行 22 处配置安全预处理；只对 YAML、Properties 等部署配置文件执行凭据预处理，不改写 TypeScript/Vue 业务源码；已对三份关键前端业务源码做字节级比对，确认保持原样。包级检查确认未包含 SQL 文件、PEM 私钥材料、未替换的 JWT 默认密钥或未替换的后端 privateKey 值。该检查不等同于全仓库 Secret Scanning。
+本轮已按同一规则生成暂存包，累计执行 20 组配置安全预处理规则；只对 YAML、Properties 等部署配置文件执行凭据预处理，不改写 TypeScript/Vue 业务源码；已对三份关键前端业务源码做字节级比对，确认保持原样；部署配置凭据扫描通过。包级检查确认未包含 SQL 文件、PEM 私钥材料、未替换的 JWT 默认密钥或未替换的后端 privateKey 值。该检查不等同于全仓库 Secret Scanning。
 
 在 OpenDoctor 仓库根目录运行：
 
