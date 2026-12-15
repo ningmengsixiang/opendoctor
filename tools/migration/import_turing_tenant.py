@@ -25,6 +25,7 @@ AUX_MAP = (
     (".qoder/skills/", ".qoder/skills/turing-base-admin/"),
 )
 ROOT_FILES = ("AGENTS.md", "lefthook.yml", ".gitignore")
+TENANT_AGENT = ("turing-tenant-admin/AGENTS.md", "upstream/turing-tenant-admin/AGENTS.md")
 SKIP_PARTS = {
     "node_modules", "target", "dist", "build", ".turbo", ".vite",
     ".idea", ".vscode", ".git", "__pycache__", ".pytest_cache",
@@ -63,6 +64,26 @@ def scrub_text(path: str, data: bytes) -> tuple[bytes, list[str]]:
     if "abcdefghijklmnopqrstuvwxyz" in value and "jwt-secret-key" in value:
         value = value.replace("abcdefghijklmnopqrstuvwxyz", "${OPENDOCTOR_JWT_SECRET}")
         edits.append(f"{path}: replaced upstream JWT placeholder")
+    hardening = [
+        (re.compile(r"(?im)^(\\s*include\\s*:\\s*)['"]?\\*['"]?\\s*$"), r"\\1health,info", "restricted actuator exposure"),
+        (re.compile(r"(?im)^(\\s*show-details\\s*:\\s*)ALWAYS\\s*$"), r"\\1never", "disabled detailed health output"),
+        (re.compile(r"(?im)^(\\s*allowedOrigins\\s*:\\s*)['"]?\\*['"]?\\s*$"), r"\\1${OPENDOCTOR_ALLOWED_ORIGINS}", "removed wildcard websocket origin"),
+        (re.compile(r"(?im)^(\\s*database-schema-update\\s*:\\s*)true\\s*$"), r"\\1false", "disabled automatic Flowable schema mutation"),
+    ]
+    for pattern, replacement, label in hardening:
+        value, count = pattern.subn(replacement, value)
+        if count:
+            edits.append(f"{path}: {label} ({count})")
+    # Disable global request/response encryption until a project-owned keypair is provisioned.
+    api_block = re.compile(r"(?ims)(^api-decrypt:\\s*\\n(?:(?!^\\S).*(?:\\n|$))*?^\\s*enabled:\\s*)true")
+    value, count = api_block.subn(r"\\1false", value)
+    if count:
+        edits.append(f"{path}: disabled API encryption pending managed keypair ({count})")
+    # OpenAPI docs are not exposed by default in production-derived configs.
+    springdoc_block = re.compile(r"(?ims)(^springdoc:\\s*\\n(?:(?!^\\S).*(?:\\n|$))*?^\\s*enabled:\\s*)true")
+    value, count = springdoc_block.subn(r"\\1false", value)
+    if count:
+        edits.append(f"{path}: disabled public API docs by default ({count})")
     return value.encode("utf-8"), edits
 
 def main() -> int:
