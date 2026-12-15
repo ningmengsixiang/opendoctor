@@ -80,8 +80,8 @@ git diff --check
 | 暂存 ZIP 哈希与统计复核 | 已完成 |
 | manifest 覆盖范围和字节数复核 | 已完成 |
 | dotenv 内容抽查 | 已完成；导入时必须跳过 |
-| dotenv 全变体过滤测试 | 已提交；CI 待最终结果 |
-| 暂存 ZIP manifest 校验导入器 | 已提交 |
+| dotenv 全变体过滤测试 | 已通过 CI（run #15） |
+| 暂存 ZIP manifest 校验导入器 | 已通过 CI（run #15） |
 | 源码写入 OpenDoctor 工作树 | **未完成** |
 | SHA-256 导入 manifest 对照 | 待实际导入 |
 | 全仓库 Secret Scanning | 未执行 |
