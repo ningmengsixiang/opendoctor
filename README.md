@@ -66,5 +66,6 @@ AI 功能定位为医疗辅助与管理辅助，不替代医师诊断、处方�
 - [医疗核心业务流程与状态机规范](docs/14-core-medical-workflows-and-state-machines.md)
 - [患者端产品功能与交互规范](docs/15-patient-portal-product-and-interaction-spec.md)
 - [医生工作站产品与交互规范](docs/16-clinician-workstation-product-and-interaction-spec.md)
+- [医疗机构管理后台产品与交互规范](docs/17-medical-institution-admin-product-and-interaction-spec.md)
 
 以上文档均为设计基线草案，须经过医疗、法规合规、信息安全和试点机构评审后，才能作为生产实施依据。
