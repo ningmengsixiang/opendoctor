@@ -35,7 +35,7 @@ SKIP_NAMES = {".DS_Store", "Thumbs.db", ".env", ".env.local", ".env.production"}
 SECRET_PATTERNS = [
     (re.compile(r"(?im)^(\s*jwt-secret-key\s*:\s*).+$"), r"\1${OPENDOCTOR_JWT_SECRET}"),
     (re.compile(r"(?im)^(\s*privateKey\s*:\s*).+$"), r"\1${OPENDOCTOR_API_PRIVATE_KEY}"),
-    (re.compile(r"(?im)^(\s*password\s*:\s*)(?!\s*$).+$"), r"\1${OPENDOCTOR_SECRET}"),
+
     (re.compile(r"(?im)^(\s*(?:access-key|secret-key|client-secret|token)\s*:\s*).+$"), r"\1${OPENDOCTOR_SECRET}"),
 ]
 
@@ -64,7 +64,7 @@ def scrub_text(path: str, data: bytes) -> tuple[bytes, list[str]]:
             edits.append(f"{path}: replaced {count} credential-like value(s)")
     secret_counter = 0
     secret_scope = hashlib.sha256(path.encode("utf-8")).hexdigest()[:8].upper()
-    password_pattern = re.compile(r"(?im)^(\\s*(?:password|passwd)\\s*:\\s*)(?!\\s*$).+$")
+    password_pattern = re.compile(r"(?im)^(\s*(?:password|passwd)\s*:\s*)(?!\s*$).+$")
     def unique_secret(match):
         nonlocal secret_counter
         secret_counter += 1
