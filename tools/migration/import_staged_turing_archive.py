@@ -60,7 +60,11 @@ def verify_archive(archive: Path):
         if MANIFEST not in names:
             raise ValueError(f"Required manifest missing: {MANIFEST}")
         for item in infos:
-            if not validate_path(item.filename):
+            dotenv_excluded = (
+                PurePosixPath(item.filename).name == ".env"
+                or PurePosixPath(item.filename).name.startswith(".env.")
+            )
+            if not validate_path(item.filename) and not dotenv_excluded:
                 raise ValueError(f"Path is outside the approved import scope: {item.filename}")
             if item.file_size > MAX_FILE_BYTES:
                 raise ValueError(f"File exceeds size limit: {item.filename}")
@@ -87,12 +91,17 @@ def verify_archive(archive: Path):
             raise ValueError(f"Manifest/archive mismatch; missing={missing}, extra={extra}")
 
         payload = []
+        skipped = []
         for name in sorted(actual):
             data = zf.read(name)
             if sha256(data) != expected[name]:
                 raise ValueError(f"SHA-256 mismatch: {name}")
+            if not validate_path(name):
+                # Verify dotenv bytes against the manifest, but never import them.
+                skipped.append(name)
+                continue
             payload.append((name, data))
-        return payload
+        return payload, skipped
 
 
 def main() -> int:
@@ -109,13 +118,15 @@ def main() -> int:
     if not args.archive.is_file():
         parser.error(f"archive not found: {args.archive}")
 
-    payload = verify_archive(args.archive.resolve())
+    payload, skipped = verify_archive(args.archive.resolve())
     collisions = [name for name, _ in payload if (Path.cwd() / name).exists()]
     if collisions:
         raise SystemExit("Refusing to overwrite existing paths: " + ", ".join(collisions[:20]))
 
     total = sum(len(data) for _, data in payload)
-    print(f"Verified files: {len(payload)}; bytes: {total:,}")
+    print(f"Verified import files: {len(payload)}; bytes: {total:,}; excluded environment files: {len(skipped)}")
+    for name in skipped:
+        print(f"EXCLUDED: {name}")
     for name, data in payload[:50]:
         print(f"{name} [{len(data):,} bytes sha256={sha256(data)[:12]}]")
     if len(payload) > 50:
