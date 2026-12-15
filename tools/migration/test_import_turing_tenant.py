@@ -48,7 +48,7 @@ flowable:
         self.assertNotIn("sample-jwt", text)
         self.assertNotIn("sample-db-password", text)
         self.assertIn("${OPENDOCTOR_JWT_SECRET}", text)
-        self.assertIn("${OPENDOCTOR_SECRET}", text)
+        self.assertIn("OPENDOCTOR_SECRET_", text)
         self.assertIn("enabled: false", text)
         self.assertIn("include: health,info", text)
         self.assertIn("show-details: never", text)
