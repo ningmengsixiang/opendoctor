@@ -47,7 +47,11 @@ def safe_member(name: str) -> bool:
         return False
     if any(part in SKIP_PARTS for part in p.parts):
         return False
-    if p.name in SKIP_NAMES or p.name.endswith((".log", ".dump", ".bak", ".tmp", ".sql")):
+    # Exclude every dotenv variant, not only a short allowlist. Some tooling
+    # uses names such as .env.analyze, .env.test.local, and .env.staging.
+    if p.name in SKIP_NAMES or p.name == ".env" or p.name.startswith(".env."):
+        return False
+    if p.name.endswith((".log", ".dump", ".bak", ".tmp", ".sql")):
         return False
     return True
 
