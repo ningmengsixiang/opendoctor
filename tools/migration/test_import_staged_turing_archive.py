@@ -47,8 +47,21 @@ class StagedArchiveTests(unittest.TestCase):
             "backend/src/App.java": payload,
             MANIFEST: manifest,
         })
-        result = verify_archive(archive)
+        result, skipped = verify_archive(archive)
         self.assertEqual(result, [("backend/src/App.java", payload)])
+        self.assertEqual(skipped, [])
+
+    def test_dotenv_is_hash_checked_but_not_imported(self):
+        payload = b"VITE_BASE=/\\n"
+        digest = hashlib.sha256(payload).hexdigest()
+        manifest = f"{digest}  frontend/.env.analyze  (source: source/.env.analyze)\\n".encode()
+        archive = self._archive({
+            "frontend/.env.analyze": payload,
+            MANIFEST: manifest,
+        })
+        result, skipped = verify_archive(archive)
+        self.assertEqual(result, [])
+        self.assertEqual(skipped, ["frontend/.env.analyze"])
 
     def test_manifest_hash_mismatch_fails(self):
         manifest = ("0" * 64 + "  backend/src/App.java  (source: source.java)\n").encode()
