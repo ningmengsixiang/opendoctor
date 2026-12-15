@@ -65,9 +65,9 @@ def scrub_text(path: str, data: bytes) -> tuple[bytes, list[str]]:
         value = value.replace("abcdefghijklmnopqrstuvwxyz", "${OPENDOCTOR_JWT_SECRET}")
         edits.append(f"{path}: replaced upstream JWT placeholder")
     hardening = [
-        (re.compile(r"(?im)^(\s*include\s*:\s*['\"]?\*['\"]?\s*$"), r"\1health,info", "restricted actuator exposure"),
+        (re.compile(r"(?im)^(\s*include\s*:\s*)['\"]?\*['\"]?\s*$"), r"\1health,info", "restricted actuator exposure"),
         (re.compile(r"(?im)^(\s*show-details\s*:\s*)ALWAYS\s*$"), r"\1never", "disabled detailed health output"),
-        (re.compile(r"(?im)^(\s*allowedOrigins\s*:\s*['\"]?\*['\"]?\s*$"), r"\1" + "$" + "{OPENDOCTOR_ALLOWED_ORIGINS}", "removed wildcard websocket origin"),
+        (re.compile(r"(?im)^(\s*allowedOrigins\s*:\s*)['\"]?\*['\"]?\s*$"), r"\1" + "$" + "{OPENDOCTOR_ALLOWED_ORIGINS}", "removed wildcard websocket origin"),
         (re.compile(r"(?im)^(\s*database-schema-update\s*:\s*)true\s*$"), r"\1false", "disabled automatic Flowable schema mutation"),
     ]
     for pattern, replacement, label in hardening:
@@ -75,7 +75,7 @@ def scrub_text(path: str, data: bytes) -> tuple[bytes, list[str]]:
         if count:
             edits.append(f"{path}: {label} ({count})")
     # Disable global request/response encryption until a project-owned keypair is provisioned.
-    api_block = re.compile(r"(?ims)(^api-decrypt:\s*\n(?:(?!^\S).*(?:\n|$))*?^\s*enabled:\s*)true")
+    api_block = re.compile(r"(?ims)(^api-decrypt:\s*\n(?:(?!^\S)[^\n]*(?:\n|$))*?^\s*enabled:\s*)true")
     value, count = api_block.subn(r"\1false", value)
     if count:
         edits.append(f"{path}: disabled API encryption pending managed keypair ({count})")
