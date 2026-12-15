@@ -73,3 +73,4 @@ AI 功能定位为医疗辅助与管理辅助，不替代医师诊断、处方�
 ## 文档目录
 
 - [18. 平台运营管理后台产品与交互规范](docs/18-platform-operations-console-product-and-interaction-spec.md) — 平台控制面、机构接入、租户治理、发布运维、安全审计与公益运营。
+- [19. 平台技术架构与部署实施规范](docs/19-platform-technical-architecture-and-deployment-spec.md) — 三平面架构、模块边界、机构独立部署、网络与数据安全、CI/CD、灾备和实施路线。
