@@ -76,3 +76,4 @@ AI 功能定位为医疗辅助与管理辅助，不替代医师诊断、处方�
 - [19. 平台技术架构与部署实施规范](docs/19-platform-technical-architecture-and-deployment-spec.md) — 三平面架构、模块边界、机构独立部署、网络与数据安全、CI/CD、灾备和实施路线。
 - [20. 图灵生产规范接入与多租户工程基线](docs/20-turing-production-standard-adoption-and-multitenant-engineering-baseline.md) — 采用 turing-base-admin 多租户工程、前后端与 UI Kit 规范，定义医疗机构租户模型、数据隔离、权限和 Agent 规则。
 - [21. 图灵标准工程源码审计与 OpenDoctor 采用矩阵](docs/21-turing-base-admin-source-audit-and-adoption-matrix.md) — 基于用户上传源码核验多租户实现、UI Kit、Agent 规则与迁移风险。
+- [22. 工程派生实施清单与迁移门禁](docs/22-engineering-fork-and-migration-gates.md) — 明确源码迁入范围、UI Kit 执行规则、多租户全链路隔离、迁移顺序与验收证据。
