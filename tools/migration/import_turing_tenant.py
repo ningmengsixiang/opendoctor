@@ -113,12 +113,15 @@ def main() -> int:
             destination = None
             if relative.startswith(SOURCE_DIR):
                 source_relative = relative[len(SOURCE_DIR):]
-                for source_prefix, destination_prefix in DEST_MAP:
-                    if source_relative.startswith(source_prefix):
-                        destination = destination_prefix + source_relative[len(source_prefix):]
-                        break
+                if source_relative == "AGENTS.md":
+                    destination = TENANT_AGENT[1]
+                else:
+                    for source_prefix, destination_prefix in DEST_MAP:
+                        if source_relative.startswith(source_prefix):
+                            destination = destination_prefix + source_relative[len(source_prefix):]
+                            break
                 if destination is None:
-                    skipped.append((relative, "outside backend/frontend scope"))
+                    skipped.append((relative, "outside backend/frontend/agent scope"))
                     continue
             else:
                 for source_prefix, destination_prefix in AUX_MAP:
