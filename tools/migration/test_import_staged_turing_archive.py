@@ -65,19 +65,22 @@ class StagedArchiveTests(unittest.TestCase):
         self.assertEqual(skipped, ["frontend/.env.analyze"])
 
     def test_literal_config_credentials_are_detected_without_echoing_values(self):
-        data = b"spring:\\n  datasource:\\n    password: \\\"actual-secret-value\\\"\\n"
+        data = b"""spring:
+  datasource:
+    password: "actual-secret-value"
+"""
         findings = sensitive_config_findings("backend/application.yml", data)
         self.assertEqual(findings, [(3, "password")])
         self.assertNotIn("actual-secret-value", repr(findings))
 
     def test_environment_placeholders_and_comments_are_allowed(self):
-        data = b"password: \\\"$" + b"{" + b"DB_PASSWORD}\\\"\\n# password: \\\"old-example-value\\\"\\n"
+        data = b'password: "$' + b'{DB_PASSWORD}"\n# password: "old-example-value"\n'
         self.assertEqual(sensitive_config_findings("backend/application.yml", data), [])
 
     def test_sensitive_config_gate_blocks_archive_before_import(self):
-        payload = b"access-key-secret: \\\"literal-secret-value\\\"\\n"
+        payload = b'access-key-secret: "literal-secret-value"\n'
         digest = hashlib.sha256(payload).hexdigest()
-        manifest = f"{digest}  backend/application-prod.yml  (source: source/application-prod.yml)\\n".encode()
+        manifest = f"{digest}  backend/application-prod.yml  (source: source/application-prod.yml)\n".encode()
         archive = self._archive({
             "backend/application-prod.yml": payload,
             MANIFEST: manifest,
