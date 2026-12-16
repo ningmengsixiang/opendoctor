@@ -61,9 +61,11 @@ def sensitive_config_findings(path: str, data: bytes):
     text = data.decode("utf-8", errors="replace")
     findings = []
     key_pattern = re.compile(
-        r"(?i)^\s*([A-Za-z0-9_.-]*(?:password|passwd|secret|access[-_.]?key|"
-        r"token|private[-_.]?key|jwt[-_.]?secret|signing[-_.]?key)[A-Za-z0-9_.-]*)\s*"
-        r"(?::|=)\s*(.*?)\s*$"
+        r"(?i)^\s*([A-Za-z0-9_.-]+)\s*(?::|=)\s*(.*?)\s*$"
+    )
+    sensitive_suffix = re.compile(
+        r"(?i)(?:password|passwd|secret|private[-_.]?key|access[-_.]?token|"
+        r"jwt[-_.]?secret|signing[-_.]?key|api[-_.]?key)$"
     )
     for line_no, line in enumerate(text.splitlines(), 1):
         stripped = line.lstrip()
@@ -73,6 +75,8 @@ def sensitive_config_findings(path: str, data: bytes):
         if not match:
             continue
         key, value = match.groups()
+        if not sensitive_suffix.search(key):
+            continue
         value = value.split(" #", 1)[0].strip()
         unquoted = value.strip().strip('"').strip("'").strip()
         if not unquoted or unquoted.lower() in {"null", "~"}:
