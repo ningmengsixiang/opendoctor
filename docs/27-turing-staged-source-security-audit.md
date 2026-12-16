@@ -29,7 +29,7 @@
 
 ## 2. 配置凭据发现
 
-发现 6 处活动的静态凭据赋值：开发和生产配置中 4 处 `access-key-secret`，Docker Compose 中 2 处数据库/对象存储根密码。本报告不展示任何配置值。
+原始暂存 ZIP 发现 6 处活动的静态凭据赋值：开发和生产配置中 4 处 `access-key-secret`，Docker Compose 中 2 处数据库/对象存储根密码。本报告不展示任何配置值。已在第 28 阶段安全整改版 ZIP 中全部替换为必需环境变量，并重新生成 manifest；整改版轻量扫描为 0 项活动配置字面量凭据。
 
 处置要求：
 
@@ -88,8 +88,8 @@
 | manifest 与源文件清单 | 已核验 |
 | dotenv 排除 | 已实现并通过测试 |
 | 静态配置凭据门禁 | 已实现并通过测试 |
-| 暂存包实际凭据整改 | **待完成：4 处 access-key-secret + 2 处 Docker Compose 根密码字面量** |
-| WebSocket 通配来源 fallback 整改 | **待完成** |
+| 原始暂存包凭据问题 | 已在第 28 阶段整改版 ZIP 中处理；新包待实际导入 |
+| WebSocket 通配来源 fallback 整改 | 已在第 28 阶段整改版 ZIP 中移除；迁入后仍需测试 |
 | 源码迁入 OpenDoctor | **未完成** |
 | gitleaks / Secret Scanning | 未执行 |
 | Java / Maven、Node / pnpm 构建 | 未执行 |
