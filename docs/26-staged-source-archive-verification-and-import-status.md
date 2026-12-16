@@ -71,7 +71,7 @@ git diff --check
 - 暂存 ZIP manifest 校验导入器和基础测试已提交。
 - GitHub Actions run #11（新增暂存导入器）已通过。
 - GitHub Actions run #12（manifest / 路径 / 哈希测试）已通过。
-- run #13（dotenv 跳过逻辑）和 run #14（新增测试）在本报告生成时尚未完成；最终状态需以 Actions 页面为准。
+- run #13、#14 曾失败，分别暴露了返回值断言未同步和 dotenv fixture 转义问题；修复后 run #15 通过。\n- 后续增加静态配置凭据门禁，run #17、#18 曾因扫描器正则和测试 fixture 问题失败；修复后 run #19 通过，13 个单元测试全部通过。
 
 ## 5. 当前迁移门禁
 
@@ -81,10 +81,10 @@ git diff --check
 | manifest 覆盖范围和字节数复核 | 已完成 |
 | dotenv 内容抽查 | 已完成；导入时必须跳过 |
 | dotenv 全变体过滤测试 | 已通过 CI（run #15） |
-| 暂存 ZIP manifest 校验导入器 | 已通过 CI（run #15） |
+| 暂存 ZIP manifest 校验导入器 | 已通过 CI（run #15、#19） |
 | 源码写入 OpenDoctor 工作树 | **未完成** |
 | SHA-256 导入 manifest 对照 | 待实际导入 |
-| 全仓库 Secret Scanning | 未执行 |
+| 暂存包配置凭据轻量门禁 | 已通过 CI（run #19）；暂存包仍有 2 处静态 access-key-secret 待整改，见第 27 阶段报告 |\n| 全仓库 Secret Scanning | 未执行 |
 | Java / Maven 构建与测试 | 未执行 |
 | Node / pnpm lint、typecheck、build | 未执行 |
 | Playwright Chromium headless 验收 | 未执行 |
