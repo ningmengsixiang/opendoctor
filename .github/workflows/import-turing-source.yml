@@ -1,0 +1,90 @@
+name: Import Turing Tenant Source Archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      archive_url:
+        description: "HTTPS URL for the sanitized source ZIP uploaded to a GitHub attachment"
+        required: true
+        type: string
+      archive_sha256:
+        description: "Expected SHA-256 of the exact ZIP"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: turing-source-import
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    if: github.ref == 'refs/heads/feature/turing-multitenant-fork'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/turing-multitenant-fork
+          fetch-depth: 0
+
+      - name: Validate archive URL and download
+        id: archive
+        env:
+          ARCHIVE_URL: ${{ inputs.archive_url }}
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          url = os.environ["ARCHIVE_URL"]
+          parsed = urlparse(url)
+          if parsed.scheme != "https" or parsed.hostname != "github.com":
+              raise SystemExit("Only HTTPS GitHub attachment URLs are accepted.")
+          if not parsed.path.startswith("/user-attachments/files/"):
+              raise SystemExit("URL must point to a GitHub user attachment.")
+          PY
+          curl --fail --location --silent --show-error \
+            --proto '=https' --proto-redir '=https' --max-redirs 5 \
+            --max-filesize 41943040 "$ARCHIVE_URL" -o /tmp/turing-source.zip
+          FINAL_URL="$(curl --silent --output /dev/null --write-out '%{url_effective}' --location "$ARCHIVE_URL")"
+          python - "$FINAL_URL" <<'PY'
+          import sys
+          from urllib.parse import urlparse
+          host = urlparse(sys.argv[1]).hostname or ""
+          allowed = {"github.com", "githubusercontent.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"}
+          if host not in allowed and not host.endswith(".githubusercontent.com"):
+              raise SystemExit("Archive redirect ended at an untrusted host.")
+          PY
+          echo "Downloaded archive size: $(wc -c < /tmp/turing-source.zip) bytes"
+
+      - name: Verify exact archive SHA-256
+        env:
+          EXPECTED_SHA256: ${{ inputs.archive_sha256 }}
+        run: |
+          echo "$EXPECTED_SHA256  /tmp/turing-source.zip" | sha256sum --check -
+
+      - name: Run importer dry-run
+        run: |
+          python3 tools/migration/import_staged_turing_archive.py /tmp/turing-source.zip --dry-run
+
+      - name: Import source files
+        run: |
+          python3 tools/migration/import_staged_turing_archive.py /tmp/turing-source.zip --apply
+
+      - name: Validate patch and migration tests
+        run: |
+          git diff --check
+          python -m unittest discover -s tools/migration -p "test_*.py" -v
+          git status --short
+          git diff --stat
+
+      - name: Commit imported source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend frontend wiki .qoder upstream docs/25-turing-source-import-manifest.sha256
+          git diff --cached --quiet && { echo "No source changes to commit."; exit 1; }
+          git commit -m "chore(migration): import Turing tenant production baseline"
+          git push origin HEAD:feature/turing-multitenant-fork
