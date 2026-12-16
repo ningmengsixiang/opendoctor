@@ -77,6 +77,10 @@ class StagedArchiveTests(unittest.TestCase):
         data = b'password: "$' + b'{DB_PASSWORD}"\n# password: "old-example-value"\n'
         self.assertEqual(sensitive_config_findings("backend/application.yml", data), [])
 
+    def test_non_secret_identifiers_are_not_flagged(self):
+        data = b'access-key-id: "public-id"\ntoken-name: "Authorization"\n'
+        self.assertEqual(sensitive_config_findings("backend/application.yml", data), [])
+
     def test_sensitive_config_gate_blocks_archive_before_import(self):
         payload = b'access-key-secret: "literal-secret-value"\n'
         digest = hashlib.sha256(payload).hexdigest()
