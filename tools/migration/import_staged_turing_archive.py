@@ -74,12 +74,10 @@ def sensitive_config_findings(path: str, data: bytes):
             continue
         key, value = match.groups()
         value = value.split(" #", 1)[0].strip()
-        if not value or value.lower() in {"null", "~", '""', "''"}:
-            continue
-        if value.startswith("$" + "{") or value.startswith("ENC("):
-            continue
         unquoted = value.strip().strip('"').strip("'").strip()
-        if not unquoted:
+        if not unquoted or unquoted.lower() in {"null", "~"}:
+            continue
+        if unquoted.startswith("$" + "{") or unquoted.startswith("ENC("):
             continue
         findings.append((line_no, key))
     return findings
