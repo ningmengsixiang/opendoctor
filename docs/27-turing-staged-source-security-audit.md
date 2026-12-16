@@ -29,12 +29,12 @@
 
 ## 2. 配置凭据发现
 
-在后端开发和生产 YAML 配置中发现活动的静态 `access-key-secret` 配置项（共 2 处）。本报告不展示任何配置值。
+发现 6 处活动的静态凭据赋值：开发和生产配置中 4 处 `access-key-secret`，Docker Compose 中 2 处数据库/对象存储根密码。本报告不展示任何配置值。
 
 处置要求：
 
 1. 不得将这些字面量带入 OpenDoctor；
-2. 由部署负责人为各 OSS/对象存储配置项分别定义环境变量，避免多个存储账号错误共用同一变量；
+2. 由部署负责人为 4 处对象存储密钥分别定义独立环境变量；Docker Compose 中数据库和对象存储根密码必须移除默认值并改为强制环境变量，避免多个存储账号错误共用同一变量；
 3. 修改后重新生成 SHA-256 manifest；
 4. 重新运行导入器 dry-run 和配置凭据门禁；
 5. 迁入后再运行仓库级 Secret Scanning / gitleaks，并审查 Git 历史是否有泄漏。
@@ -88,7 +88,7 @@
 | manifest 与源文件清单 | 已核验 |
 | dotenv 排除 | 已实现并通过测试 |
 | 静态配置凭据门禁 | 已实现并通过测试 |
-| 暂存包实际凭据整改 | **待完成：2 处 access-key-secret 字面量** |
+| 暂存包实际凭据整改 | **待完成：4 处 access-key-secret + 2 处 Docker Compose 根密码字面量** |
 | WebSocket 通配来源 fallback 整改 | **待完成** |
 | 源码迁入 OpenDoctor | **未完成** |
 | gitleaks / Secret Scanning | 未执行 |
