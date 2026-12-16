@@ -80,11 +80,11 @@ git diff --check
 | 暂存 ZIP 哈希与统计复核 | 已完成 |
 | manifest 覆盖范围和字节数复核 | 已完成 |
 | dotenv 内容抽查 | 已完成；导入时必须跳过 |
-| dotenv 全变体过滤测试 | 已通过 CI（run #15） |
-| 暂存 ZIP manifest 校验导入器 | 已通过 CI（run #15、#19） |
+| dotenv 全变体过滤测试 | 已通过 CI（run #15、#21） |
+| 暂存 ZIP manifest 校验导入器与配置密钥门禁 | 已通过 CI（run #15、#19、#20、#21） |
 | 源码写入 OpenDoctor 工作树 | **未完成** |
 | SHA-256 导入 manifest 对照 | 待实际导入 |
-| 暂存包配置凭据轻量门禁 | 已通过 CI（run #19）；暂存包仍有 2 处静态 access-key-secret 待整改，见第 27 阶段报告 |\n| 全仓库 Secret Scanning | 未执行 |
+| 暂存包配置凭据轻量门禁 | 已通过 CI（run #19）；暂存包仍有 6 处静态凭据赋值待整改（4 处 access-key-secret、2 处 Docker Compose 根密码），见第 27 阶段报告 |\n| 全仓库 Secret Scanning | 未执行 |
 | Java / Maven 构建与测试 | 未执行 |
 | Node / pnpm lint、typecheck、build | 未执行 |
 | Playwright Chromium headless 验收 | 未执行 |
