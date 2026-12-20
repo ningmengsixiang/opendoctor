@@ -9,7 +9,7 @@
 - Uploaded input archive: `turing-base-admin-main-ed78a6aeca5d1fb181b8ddfede977b1741370248(2).zip`
 - Input SHA-256: `a0f3cbd233b9518deab832a899049ff0beb05c68b2ff2e289a1d1b112f1e18f7`
 - Sanitized output: `opendoctor-turing-tenant-source-sanitized-v4.zip`
-- Output SHA-256: `46242b55d1df1c40d93efb6f3f80bab1dde39a5aa8d21e4d536d9c144da66558`
+- Output SHA-256: `12ec18adb6975ff635ef1c406c406c976ce0c8b96cd7f6bd82b9ef7eed23ef33`
 - Manifest: `docs/25-turing-source-import-manifest.sha256` (included in archive)
 - Payload files: **1,901**
 - Payload bytes: **16,178,450**
