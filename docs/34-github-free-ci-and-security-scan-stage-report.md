@@ -8,11 +8,23 @@
 - `.github/workflows/codeql.yml`：CodeQL 安全扫描，当前仅启用 Python。
 - `.github/workflows/dependency-review.yml`：PR 依赖变更审查，高危及以上依赖漏洞设为失败门槛。
 
-## 实际运行观察
+## 实际运行结果
 
-CodeQL 首次运行（run ID：50586626141）启动了 Python 与 JavaScript/TypeScript 两个分析任务。JavaScript/TypeScript 任务失败，原因是当前仓库没有可提取的 JavaScript/TypeScript 源代码；日志明确报告仅检测到 Python 与 GitHub Actions。该失败属于扫描语言配置与当前仓库源码构成不匹配，不是发现了代码漏洞。
+### CodeQL
 
-已将 CodeQL 配置修正为只分析当前确实存在的 Python 源代码，修复提交：`02e4bfbad52a0c95431708f2b88e5357655cd590`。首次运行中的 Python 任务在查询时仍处于运行状态，因此其结果不在本报告中标记为通过。修复后的新运行结果也必须单独核实。
+首次运行（run ID：50586626141）包含 Python 与 JavaScript/TypeScript 两个分析任务：
+- Python：`success`。
+- JavaScript/TypeScript：`failure`，原因是当前仓库没有可提取的 JavaScript/TypeScript 源代码；日志说明当前检测到 Python 与 GitHub Actions。此失败属于扫描语言配置与仓库源码构成不匹配，不代表发现代码漏洞。
+
+已将 CodeQL 配置修正为只分析当前确实存在的 Python 源代码，修复提交：`02e4bfbad52a0c95431708f2b88e5357655cd590`。
+
+修复后运行（run ID：50586785583，workflow run #3）：
+- Analyze Python：`completed / success`。
+- CodeQL 工作流整体：`completed / success`。
+
+随后文档提交触发的运行（run ID：50586799333，workflow run #4）整体也为 `completed / success`。
+
+这证明当前仓库中的 Python CodeQL 分析链路可以正常运行；不等于整个未来业务系统已完成安全审计，也不表示扫描覆盖尚未导入的 Java、TypeScript/Vue 代码。
 
 ## 当前限制
 
