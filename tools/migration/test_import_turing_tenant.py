@@ -14,6 +14,8 @@ class ImporterSafetyTests(unittest.TestCase):
             "frontend/.env.test.local",
             "backend/target/classes/App.class",
             "../outside.txt",
+            "/absolute/path.txt",
+            "backend\\\\windows-style.txt",
         ):
             with self.subTest(path=path):
                 self.assertFalse(safe_member(path))
