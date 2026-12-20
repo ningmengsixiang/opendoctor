@@ -20,6 +20,8 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 SOURCE_DIR = "turing-tenant-admin/"
+MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
+MAX_FILE_BYTES = 30 * 1024 * 1024
 DEST_MAP = (("backend/", "backend/"), ("frontend/", "frontend/"))
 AUX_MAP = (
     ("wiki/", "wiki/turing-base-admin/"),
@@ -43,7 +45,7 @@ def digest(data: bytes) -> str:
 
 def safe_member(name: str) -> bool:
     p = PurePosixPath(name)
-    if p.is_absolute() or ".." in p.parts:
+    if not name or "\\\\" in name or p.is_absolute() or ".." in p.parts:
         return False
     if any(part in SKIP_PARTS for part in p.parts):
         return False
@@ -125,6 +127,19 @@ def main() -> int:
     edits = []
     with zipfile.ZipFile(archive) as zf:
         members = [item for item in zf.infolist() if not item.is_dir()]
+        if sum(item.file_size for item in members) > MAX_ARCHIVE_BYTES:
+            raise SystemExit("Archive exceeds the configured uncompressed-size limit.")
+        names = [item.filename for item in members]
+        if len(names) != len(set(names)):
+            raise SystemExit("Archive contains duplicate member paths.")
+        for item in members:
+            if item.file_size > MAX_FILE_BYTES:
+                raise SystemExit(f"Archive member exceeds size limit: {item.filename}")
+            mode = (item.external_attr >> 16) & 0o170000
+            if mode == 0o120000:
+                raise SystemExit(f"Archive symlinks are not allowed: {item.filename}")
+            if not safe_member(item.filename):
+                raise SystemExit(f"Unsafe archive member path: {item.filename}")
         roots = {PurePosixPath(item.filename).parts[0] for item in members}
         if len(roots) != 1:
             raise SystemExit(f"Unexpected archive root layout: {sorted(roots)}")
