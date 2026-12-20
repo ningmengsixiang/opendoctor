@@ -45,7 +45,7 @@ def digest(data: bytes) -> str:
 
 def safe_member(name: str) -> bool:
     p = PurePosixPath(name)
-    if not name or "\\\\" in name or p.is_absolute() or ".." in p.parts:
+    if not name or "\\" in name or p.is_absolute() or ".." in p.parts:
         return False
     if any(part in SKIP_PARTS for part in p.parts):
         return False
