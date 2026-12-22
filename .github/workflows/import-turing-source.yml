@@ -74,7 +74,7 @@ jobs:
               raise SystemExit("Resolved download URL contains disallowed URL components.")
           PY
 
-          printf 'final_url=%s\\n' "$FINAL_URL" >> "$GITHUB_OUTPUT"
+          echo "final_url=$FINAL_URL" >> "$GITHUB_OUTPUT"
 
       - name: Download verified attachment
         env:
