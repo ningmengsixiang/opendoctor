@@ -59,6 +59,6 @@ The repository workflow `.github/workflows/import-turing-source.yml` requires a 
 
 To complete the import, upload the sanitized ZIP as a GitHub issue/comment attachment in the `ningmengsixiang/opendoctor` repository, then dispatch **Import Turing Tenant Source Archive** on `feature/turing-multitenant-fork` with:
 - `archive_url`: the generated `https://github.com/user-attachments/files/...` attachment URL.
-- `archive_sha256`: `46242b55d1df1c40d93efb6f3f80bab1dde39a5aa8d21e4d536d9c144da66558`.
+- `archive_sha256`: `12ec18adb6975ff635ef1c406c406c976ce0c8b96cd7f6bd82b9ef7eed23ef33`.
 
 The workflow performs a dry-run, manifest and credential validation, importer unit tests, diff checks, and commits the source only if all gates pass.
